@@ -11,11 +11,20 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        variant: [crash, anr, x86only]
+        include:
+          - leg: crash
+            apk: faultlab-crash.apk
+          - leg: anr
+            apk: faultlab-anr.apk
+          - leg: x86only
+            apk: faultlab-x86only.apk
+          - leg: crash
+            apk: faultlab-crash.apk
+            dup: "2"
     steps:
       - name: Fetch the test build
-        run: curl -fsSL -o app.apk https://github.com/autoctonous/faultlab-stress-apks/releases/download/stress-apks/faultlab-${{ matrix.variant }}.apk
-      - uses: spawndroid/cli@v0.2.0
+        run: curl -fsSL -o app.apk https://github.com/autoctonous/faultlab-stress-apks/releases/download/stress-apks/${{ matrix.apk }}
+      - uses: spawndroid/cli@v0.3.0
         with:
           api-key: ${{ secrets.SPAWNDROID_API_KEY }}
           app: app.apk

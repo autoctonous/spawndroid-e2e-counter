@@ -1,0 +1,30 @@
+name: PR bot
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - leg: crash
+            apk: faultlab-crash.apk
+          - leg: anr
+            apk: faultlab-anr.apk
+          - leg: x86only
+            apk: faultlab-x86only.apk
+          - leg: crash
+            apk: faultlab-crash.apk
+            dup: "2"
+    steps:
+      - name: Fetch the test build
+        run: curl -fsSL -o app.apk https://github.com/autoctonous/faultlab-stress-apks/releases/download/stress-apks/${{ matrix.apk }}
+      - uses: spawndroid/cli@v0.3.1
+        with:
+          api-key: ${{ secrets.SPAWNDROID_API_KEY }}
+          app: app.apk
